@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Jumpstart v3 - Hack Club",
-  description: "Build games, earn prizes. Jan 1 - Feb 1",
+  title: "Jumpstart Clubs - Hack Club",
+  description: "Build games, earn prizes. Only for clubs! Jan 1 - Feb 1",
   icons: {
     icon: '/assets/favicon.png',
   },

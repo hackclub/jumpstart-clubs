@@ -1,5 +1,7 @@
 # Jumpstart Clubs
 
+It's coming to [clubs](https://clubs.hackclub.com)!!!
+
 Original site by [@themagicfrog](https://github.com/themagicfrog), edited by [@hippogriff101](https://github.com/hippogriff101)
 
 ## Hosting Locally

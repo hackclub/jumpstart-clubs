@@ -13,42 +13,24 @@ interface Section {
   steps: Step[];
 }
 
-const beginnerSection: Section = {
+const clubsSection: Section = {
   title: 'NEVER MADE A GAME BEFORE?',
   steps: [
     {
+      title: 'APPLY',
+      description: 'Apply to start a workshop on the Clubs Platform.',
+    },
+    {
       title: 'BUILD',
-      description: 'Use our resources to make your own 2D platformer game.',
+      description: 'Use our resources to run a workshop teaching your members how to make 2D platformer game.',
     },
     {
       title: 'SHIP',
-      description: 'Upload your game to Itch.io and Github, then submit to the form.',
+      description: 'Help them upload your game to Itch.io and Github, then submit on the Platform.',
     },
     {
       title: 'EARN',
-      description: 'Once your game is reviewed, earn a $10 grant to buy a game to play. Enjoy!',
-    },
-  ],
-};
-
-const experiencedSection: Section = {
-  title: 'HAVE SOME EXPERIENCE?',
-  steps: [
-    {
-      title: 'BUILD',
-      description: 'Go wild with building any game! Devlog in Slack, use Hackatime and Lapse, and push to Github.',
-    },
-    {
-      title: 'PLAY',
-      description: 'Participate in challenges, huddles, workshops, and showcases on Slack.',
-    },
-    {
-      title: 'SHIP',
-      description: 'Upload to Itch.io, record a gameplay video, ship in Slack, then submit to the form.',
-    },
-    {
-      title: 'EARN',
-      description: 'Earn a grant to buy prizes (ex. game consoles, Steam credit, an arcade kit)',
+      description: 'Once each game is reviewed, earn Club Coins to spend on future meetings. Enjoy!',
     },
   ],
 };
@@ -124,9 +106,7 @@ interface StepColumnProps {
 const StepColumn = ({ step, index, isBeginner, decorations = [], rectangleWidth }: StepColumnProps) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const titleImageSrc = isBeginner 
-    ? `/assets/explanation-title${index + 1}.svg`
-    : `/assets/exxplanation-title${index + 1}-2.svg`;
+  const titleImageSrc = `/assets/exxplanation-title${index + 1}-2.svg`;
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -687,7 +667,7 @@ export default function Explanation() {
         <div className="past-description" style={{ backgroundColor: '#224CCA', padding: '2rem 3rem', marginTop: '1rem', marginBottom: '0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '2rem' }}>
           <Image src="/assets/past-orpheusunity.svg" alt="Orpheus Unity" width={200} height={200} className="header-character hide-mobile" />
           <p style={{ color: 'white', textAlign: 'center', margin: 0, fontSize: '3.5rem' }}>
-            Last summer, Jumpstart opened and received 68 games from 26 different countries, totalling 1900 hours of coding. Some include:
+            This is the fourth iteration of Jumpstart, just for clubs. In the past two years Jumpstart has received 126 games from 30 different countries, totalling 2,591 hours of coding. Some include:
           </p>
           <Image src="/assets/past-orpheusconsole.svg" alt="Orpheus Console" width={200} height={200} className="header-character hide-mobile" />
         </div>
@@ -742,38 +722,23 @@ export default function Explanation() {
           <Image src="/assets/explanation-diamond.svg" alt="Diamond" width={200} height={200} className="header-character hide-mobile" />
           <div className="section-title-box" style={sectionTitleBoxStyle}>
             <h2 className="section-title-text" style={{ ...sectionTitleTextStyle, lineHeight: '0.9', whiteSpace: 'normal' }}>
-              JUMPSTART V3 IS NOW OPEN FOR<br />
-              <span className="you-wiggle" style={{ fontSize: '2.8em' }}>YOU</span><br />
-              TO BUILD A GAME OF YOUR OWN!
+              JUMPSTART IS NOW OPEN FOR<br />
+              <span className="you-wiggle" style={{ fontSize: '2em' }}>YOUR CLUB</span><br />
+              TO BUILD GAMES OF YOUR OWN!
             </h2>
           </div>
           <Image src="/assets/explanation-arcade1.svg" alt="Arcade" width={200} height={200} className="header-character hide-mobile" />
         </div>
 
-        {renderSectionHeader(beginnerSection)}
+        {renderSectionHeader(clubsSection)}
         
-        <div className="steps-container beginner-steps-container" style={{ backgroundColor: '#224CCA', display: 'flex', justifyContent: 'center', gap: '3rem', padding: '0rem 8rem 2rem 8rem', marginTop: '0', position: 'relative', zIndex: 10000 }}>
-          {beginnerSection.steps.map((step, index) => (
+        <div className="steps-container experianced-steps-container" style={{ backgroundColor: '#224CCA', display: 'flex', justifyContent: 'center', gap: '3rem', padding: '0rem 8rem 2rem 8rem', marginTop: '0', position: 'relative', zIndex: 10000 }}>
+          {clubsSection.steps.map((step, index) => (
             <StepColumn
               key={step.title}
               step={step}
               index={index}
               isBeginner={true}
-              decorations={beginnerDecorations[step.title] || []}
-              rectangleWidth={325}
-            />
-          ))}
-        </div>
-
-        {renderSectionHeader(experiencedSection)}
-        
-        <div className="steps-container experienced-steps-container" style={{ backgroundColor: '#224CCA', display: 'flex', justifyContent: 'center', gap: '3rem', padding: '0rem 8rem 2rem 8rem', marginTop: '0', position: 'relative', zIndex: 1 }}>
-          {experiencedSection.steps.map((step, index) => (
-            <StepColumn
-              key={step.title}
-              step={step}
-              index={index}
-              isBeginner={false}
               decorations={experiencedDecorations[step.title] || []}
               rectangleWidth={280}
             />
