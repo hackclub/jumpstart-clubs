@@ -19,7 +19,7 @@ export default function Footer() {
           Made with &lt;3 by Estella Gu & Freddie
         </p>
         <p style={{ color: 'white', textAlign: 'center', margin: 0, fontSize: '2rem' }}>
-          <a href="https://github.com/hackclub/clubs-jumpstart" target="_blank" rel="noopener noreferrer" style={linkStyle}>View this websites code on GitHub!</a>
+          <a href="https://github.com/hackclub/jumpstart-clubs" target="_blank" rel="noopener noreferrer" style={linkStyle}>View this websites code on GitHub!</a>
         </p>
         <p style={{ color: 'white', textAlign: 'center', margin: 0, fontSize: '2rem' }}>
           <a href="https://hackclub.com" target="_blank" rel="noopener noreferrer" style={linkStyle}>Hack Club</a>
