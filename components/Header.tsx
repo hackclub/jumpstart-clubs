@@ -21,6 +21,10 @@ export default function Header() {
         </a>
       </div>
 
+      <p className="header-sponsor" style={{ position: 'absolute', top: '1.25rem', right: '1.5rem', margin: 0, color: 'white', fontSize: '2rem', lineHeight: '1', textAlign: 'right', zIndex: 5 }}>
+        Sponsored by Jared
+      </p>
+
       <div className="header-content" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', paddingTop: '4rem', paddingBottom: '2rem' }}>
         <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: '0rem', position: 'relative' }}>
           <Image

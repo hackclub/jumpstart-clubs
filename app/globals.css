@@ -251,6 +251,13 @@ h1, h2, h3, h4, h5, h6, p {
     padding-top: 6rem !important;
   }
 
+  .header-sponsor {
+    font-size: 1.1rem !important;
+    top: 1rem !important;
+    right: 0.75rem !important;
+    max-width: 6rem;
+  }
+
   .header-title-container {
     margin-top: 2rem !important;
   }
