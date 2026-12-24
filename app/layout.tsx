@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Jumpstart Clubs - Hack Club",
-  description: "Build games, earn prizes. Only for clubs! Jan 1 - Feb 1",
+  description: "Build Godot games, earn club coins! Jan 1 - Feb 1",
   icons: {
     icon: '/assets/favicon.png',
   },
