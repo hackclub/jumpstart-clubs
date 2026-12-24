@@ -3,9 +3,16 @@
 import React, { useRef, useEffect, useState } from 'react';
 import Image from 'next/image';
 
+interface StepLink {
+  label: string;
+  href: string;
+}
+
 interface Step {
   title: string;
   description: string;
+  link?: StepLink;
+  resources?: StepLink[];
 }
 
 interface Section {
@@ -14,19 +21,26 @@ interface Section {
 }
 
 const clubsSection: Section = {
-  title: 'NEVER MADE A GAME BEFORE?',
+  title: 'READY TO GET STARTED?',
   steps: [
     {
       title: 'APPLY',
       description: 'Apply to start a workshop on the Clubs Platform.',
+      link: { label: 'APPLY', href: 'https://clubs.hackclub.com/workshops' },
     },
     {
       title: 'BUILD',
-      description: 'Use our resources to run a workshop teaching your members how to make 2D platformer game.',
+      description: 'Use our resources to run a workshop teaching your members how to make a 2D platformer game.',
+      resources: [
+        { label: 'Written Guide', href: 'https://jams.hackclub.com/jam/godot-platformer' },
+        { label: 'Video Tutorial', href: 'https://www.youtube.com/watch?v=G7iZHazD4wo' },
+        { label: 'Slideshow Presentation', href: 'https://www.figma.com/slides/j0xld5JL1PLVmndZPV6YSi/Godot-Platformer-Guide--Jumpstart-?node-id=1-42&t=YvoFRsTHrLei0iRJ-1' },
+      ],
     },
     {
       title: 'SHIP',
-      description: 'Help them upload your game to Itch.io and Github, then submit on the Platform.',
+      description: 'Help them upload their games to Itch.io and GitHub, then submit on the Platform.',
+      link: { label: 'SHIP', href: 'https://clubs.hackclub.com/ships' },
     },
     {
       title: 'EARN',
@@ -98,15 +112,64 @@ interface DecorationImage {
 interface StepColumnProps {
   step: Step;
   index: number;
-  isBeginner: boolean;
-  decorations?: DecorationImage[];
-  rectangleWidth: number;
 }
 
-const StepColumn = ({ step, index, isBeginner, decorations = [], rectangleWidth }: StepColumnProps) => {
+const stepDecorations: Record<string, DecorationImage[]> = {
+  BUILD: [
+    { src: '/assets/explanation-orpheus.svg', alt: 'Orpheus', width: 180, height: 180, position: { bottom: '-5.5rem', left: '-7.5rem' } }
+  ],
+  SHIP: [
+    { src: '/assets/explanation-coin.svg', alt: 'Coin', width: 180, height: 180, position: { bottom: '-4.5rem', left: '-4rem' } }
+  ],
+  EARN: [
+    { src: '/assets/explanation-arcade2.svg', alt: 'Arcade 2', width: 180, height: 180, position: { bottom: '-5rem', right: '-4rem' } }
+  ]
+};
+
+const stepButtonStyle: React.CSSProperties = {
+  backgroundColor: '#EE00A7',
+  color: 'white',
+  padding: '0.75rem 1.5rem',
+  borderRadius: '0.5rem',
+  fontSize: '1.8rem',
+  fontWeight: 'bold',
+  border: 'none',
+  cursor: 'pointer',
+  boxShadow: '-4px 4px 0 #930B6A',
+  transition: 'transform 0.2s ease',
+  zIndex: 10000,
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: '0.5rem',
+  textDecoration: 'none',
+  minHeight: '44px',
+  minWidth: '44px'
+};
+
+const resourceLinkStyle: React.CSSProperties = {
+  color: '#EE00A7',
+  textDecoration: 'underline',
+  fontWeight: 'bold',
+  fontSize: '1.6rem',
+  lineHeight: '1.4',
+  padding: '0.5rem',
+  minHeight: '44px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center'
+};
+
+const growOnHover = {
+  onMouseEnter: (e: React.MouseEvent<HTMLElement>) => { e.currentTarget.style.transform = 'scale(1.05)'; },
+  onMouseLeave: (e: React.MouseEvent<HTMLElement>) => { e.currentTarget.style.transform = 'scale(1)'; }
+};
+
+const StepColumn = ({ step, index }: StepColumnProps) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const titleImageSrc = `/assets/exxplanation-title${index + 1}-2.svg`;
+  const decorations = stepDecorations[step.title] || [];
+  const hasButton = Boolean(step.link || step.resources);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -127,14 +190,12 @@ const StepColumn = ({ step, index, isBeginner, decorations = [], rectangleWidth 
     };
   }, [isDropdownOpen]);
 
-  const columnZIndex = !isBeginner && (step.title === 'BUILD' || step.title === 'SHIP') ? 20 : ((isBeginner && step.title === 'BUILD' && isDropdownOpen) || (!isBeginner && (step.title === 'BUILD' || step.title === 'PLAY') && isDropdownOpen) ? 10002 : 'auto');
-  
   return (
-    <div className="step-column" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', zIndex: columnZIndex }}>
+    <div className="step-column" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', position: 'relative', zIndex: isDropdownOpen ? 10002 : 'auto' }}>
       <div style={{ position: 'relative', zIndex: 20 }}>
         <Image
-          src={titleImageSrc}
-          alt={`Title ${index + 1}`}
+          src={`/assets/exxplanation-title${index + 1}-2.svg`}
+          alt={`Step ${index + 1}`}
           width={400}
           height={120}
           className="step-title-image"
@@ -143,7 +204,7 @@ const StepColumn = ({ step, index, isBeginner, decorations = [], rectangleWidth 
           <span className="step-title-text" style={{ fontSize: '3.5rem', color: '#EE0073', fontWeight: 'bold', letterSpacing: '0.5rem' }}>{step.title}</span>
         </div>
       </div>
-      <div className="step-rectangle" style={{ backgroundColor: '#101E45', borderRadius: '1rem', width: `${rectangleWidth}px`, minHeight: '300px', marginTop: '-2.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '4rem 1rem 1rem 1rem', position: 'relative', zIndex: 1 }}>
+      <div className="step-rectangle" style={{ backgroundColor: '#101E45', borderRadius: '1rem', width: '280px', minHeight: '300px', marginTop: '-2.5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'flex-start', padding: '4rem 1rem 1rem 1rem', position: 'relative', zIndex: 1 }}>
         {decorations.map((decoration, i) => (
           <Image
             key={i}
@@ -155,41 +216,21 @@ const StepColumn = ({ step, index, isBeginner, decorations = [], rectangleWidth 
             style={{ position: 'absolute', ...decoration.position, zIndex: decoration.zIndex || 10 }}
           />
         ))}
-        <p className="step-rectangle-text" style={{ color: 'white', textAlign: 'center', margin: 0, fontSize: '2rem', lineHeight: '1.2', marginBottom: (step.title === 'BUILD' && isBeginner) || (step.title === 'SHIP' && isBeginner) || (step.title === 'BUILD' && !isBeginner) || (step.title === 'PLAY' && !isBeginner) || (step.title === 'SHIP' && !isBeginner) ? '0.5rem' : '0' }}>{step.description}</p>
-        {step.title === 'SHIP' && isBeginner && (
+        <p className="step-rectangle-text" style={{ color: 'white', textAlign: 'center', margin: 0, fontSize: '2rem', lineHeight: '1.2', marginBottom: hasButton ? '0.5rem' : '0' }}>{step.description}</p>
+        {step.link && (
           <a
-            href="https://forms.hackclub.com/jumpstart-beginner"
+            href={step.link.href}
             target="_blank"
             rel="noopener noreferrer"
             className="form-button"
-            style={{
-              backgroundColor: '#EE00A7',
-              color: 'white',
-              padding: '0.75rem 1.5rem',
-              borderRadius: '0.5rem',
-              fontSize: '1.8rem',
-              fontWeight: 'bold',
-              border: 'none',
-              cursor: 'pointer',
-              boxShadow: '-4px 4px 0 #930B6A',
-              transition: 'transform 0.2s ease',
-              zIndex: 10000,
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginTop: '0.5rem',
-              textDecoration: 'none',
-              minHeight: '44px',
-              minWidth: '44px'
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-            onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+            style={{ ...stepButtonStyle, marginTop: '0.5rem' }}
+            {...growOnHover}
           >
-            FORM
+            {step.link.label}
           </a>
         )}
-        {step.title === 'BUILD' && isBeginner && (
-          <div 
+        {step.resources && (
+          <div
             ref={dropdownRef}
             style={{ position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '0.5rem', zIndex: 10000 }}
             onMouseEnter={() => setIsDropdownOpen(true)}
@@ -198,349 +239,60 @@ const StepColumn = ({ step, index, isBeginner, decorations = [], rectangleWidth 
             <button
               className="details-dropdown-button"
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              style={{
-                backgroundColor: '#EE00A7',
-                color: 'white',
-                padding: '0.75rem 1.5rem',
-                borderRadius: '0.5rem',
-                fontSize: '1.8rem',
-                fontWeight: 'bold',
-                border: 'none',
-                cursor: 'pointer',
-                boxShadow: '-4px 4px 0 #930B6A',
-                transition: 'transform 0.2s ease',
-                zIndex: 10000,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                minHeight: '44px',
-                minWidth: '44px'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+              style={stepButtonStyle}
+              {...growOnHover}
             >
               RESOURCES
-              <Image 
-                src="/assets/triangle.svg" 
-                alt="Dropdown" 
-                width={16} 
-                height={16} 
-                style={{ 
+              <Image
+                src="/assets/triangle.svg"
+                alt="Dropdown"
+                width={16}
+                height={16}
+                style={{
                   transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
                   transition: 'transform 0.2s ease'
-                }} 
+                }}
               />
             </button>
             {isDropdownOpen && (
-              <>
-                <div 
-                  style={{
-                    position: 'absolute',
-                    top: '100%',
-                    left: 0,
-                    right: 0,
-                    height: '12rem',
-                    zIndex: 10000
-                  }}
-                  onMouseEnter={() => setIsDropdownOpen(true)}
-                />
-                <div className="details-dropdown-content" style={{
-                  position: 'absolute',
-                  top: '100%',
-                  marginTop: '0.25rem',
-                  backgroundColor: 'white',
-                  borderRadius: '0.5rem',
-                  padding: '1rem',
-                  width: '100%',
-                  textAlign: 'center',
-                  zIndex: 10001,
-                  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.3)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '0.75rem',
-                  pointerEvents: 'auto'
-                }}>
-                <a 
-                  href="https://jams.hackclub.com/jam/godot-platformer" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  style={{ color: '#EE00A7', textDecoration: 'underline', fontWeight: 'bold', fontSize: '1.6rem', lineHeight: '1.4', padding: '0.5rem', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                >
-                  Written Guide
-                </a>
-                <a 
-                  href="https://www.youtube.com/watch?v=G7iZHazD4wo" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  style={{ color: '#EE00A7', textDecoration: 'underline', fontWeight: 'bold', fontSize: '1.6rem', lineHeight: '1.4', padding: '0.5rem', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                >
-                  Video Tutorial
-                </a>
-                <a 
-                  href="https://www.figma.com/slides/j0xld5JL1PLVmndZPV6YSi/Godot-Platformer-Guide--Jumpstart-?node-id=1-42&t=YvoFRsTHrLei0iRJ-1" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  style={{ color: '#EE00A7', textDecoration: 'underline', fontWeight: 'bold', fontSize: '1.6rem', lineHeight: '1.4', padding: '0.5rem', minHeight: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                >
-                  Slideshow Presentation
-                </a>
+              // Invisible bridge so the menu stays open while the pointer moves down to it
+              <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, height: '12rem', zIndex: 10000 }} />
+            )}
+            {isDropdownOpen && (
+              <div className="details-dropdown-content" style={{
+                position: 'absolute',
+                top: '100%',
+                marginTop: '0.25rem',
+                backgroundColor: 'white',
+                borderRadius: '0.5rem',
+                padding: '1rem',
+                width: '100%',
+                textAlign: 'center',
+                zIndex: 10001,
+                boxShadow: '0 4px 8px rgba(0, 0, 0, 0.3)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.75rem',
+                pointerEvents: 'auto'
+              }}>
+                {step.resources.map((resource) => (
+                  <a
+                    key={resource.href}
+                    href={resource.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={resourceLinkStyle}
+                  >
+                    {resource.label}
+                  </a>
+                ))}
               </div>
-              </>
             )}
           </div>
-        )}
-        {step.title === 'BUILD' && !isBeginner && (
-          <div 
-            ref={dropdownRef}
-            style={{ position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '0.5rem', zIndex: 10000 }}
-            onMouseEnter={() => setIsDropdownOpen(true)}
-            onMouseLeave={() => setIsDropdownOpen(false)}
-          >
-            <button
-              className="details-dropdown-button"
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              style={{
-                backgroundColor: '#EE00A7',
-                color: 'white',
-                padding: '0.75rem 1.5rem',
-                borderRadius: '0.5rem',
-                fontSize: '1.8rem',
-                fontWeight: 'bold',
-                border: 'none',
-                cursor: 'pointer',
-                boxShadow: '-4px 4px 0 #930B6A',
-                transition: 'transform 0.2s ease',
-                zIndex: 10000,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                minHeight: '44px',
-                minWidth: '44px'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-            >
-              DETAILS
-              <Image 
-                src="/assets/triangle.svg" 
-                alt="Dropdown" 
-                width={16} 
-                height={16} 
-                style={{ 
-                  transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.2s ease'
-                }} 
-              />
-            </button>
-            {isDropdownOpen && (
-              <>
-                <div 
-                  style={{
-                    position: 'absolute',
-                    top: '100%',
-                    left: 0,
-                    right: 0,
-                    height: '6rem',
-                    zIndex: 10000
-                  }}
-                  onMouseEnter={() => setIsDropdownOpen(true)}
-                />
-                <div className="details-dropdown-content" style={{
-                  position: 'absolute',
-                  top: '100%',
-                  marginTop: '0.25rem',
-                  backgroundColor: 'white',
-                  borderRadius: '0.5rem',
-                  padding: '1rem',
-                  width: '100%',
-                  textAlign: 'center',
-                  zIndex: 10001,
-                  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.3)',
-                  pointerEvents: 'auto'
-                }}>
-                  <p style={{ color: '#142B70', fontSize: '1.6rem', margin: 0, lineHeight: '1.4', padding: '0.5rem' }}>
-                    Instructions in Slack{' '}
-                    <a 
-                      href="https://hackclub.enterprise.slack.com/docs/T0266FRGM/F0A6MFGFW56" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      style={{ color: '#EE00A7', textDecoration: 'underline', fontWeight: 'bold', padding: '0.25rem', minHeight: '44px', display: 'inline-flex', alignItems: 'center' }}
-                    >
-                      here
-                    </a>
-                  </p>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-        {step.title === 'PLAY' && !isBeginner && (
-          <div 
-            ref={dropdownRef}
-            style={{ position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '0.5rem', zIndex: 10000 }}
-            onMouseEnter={() => setIsDropdownOpen(true)}
-            onMouseLeave={() => setIsDropdownOpen(false)}
-          >
-            <button
-              className="details-dropdown-button"
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              style={{
-                backgroundColor: '#EE00A7',
-                color: 'white',
-                padding: '0.75rem 1.5rem',
-                borderRadius: '0.5rem',
-                fontSize: '1.8rem',
-                fontWeight: 'bold',
-                border: 'none',
-                cursor: 'pointer',
-                boxShadow: '-4px 4px 0 #930B6A',
-                transition: 'transform 0.2s ease',
-                zIndex: 10000,
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                minHeight: '44px',
-                minWidth: '44px'
-              }}
-              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-            >
-              DETAILS
-              <Image 
-                src="/assets/triangle.svg" 
-                alt="Dropdown" 
-                width={16} 
-                height={16} 
-                style={{ 
-                  transform: isDropdownOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                  transition: 'transform 0.2s ease'
-                }} 
-              />
-            </button>
-            {isDropdownOpen && (
-              <>
-                <div 
-                  style={{
-                    position: 'absolute',
-                    top: '100%',
-                    left: 0,
-                    right: 0,
-                    height: '6rem',
-                    zIndex: 10000
-                  }}
-                  onMouseEnter={() => setIsDropdownOpen(true)}
-                />
-                <div className="details-dropdown-content" style={{
-                  position: 'absolute',
-                  top: '100%',
-                  marginTop: '0.25rem',
-                  backgroundColor: 'white',
-                  borderRadius: '0.5rem',
-                  padding: '1rem',
-                  width: '100%',
-                  textAlign: 'center',
-                  zIndex: 10001,
-                  boxShadow: '0 4px 8px rgba(0, 0, 0, 0.3)',
-                  pointerEvents: 'auto'
-                }}>
-                  <p style={{ color: '#142B70', fontSize: '1.6rem', margin: 0, lineHeight: '1.4', padding: '0.5rem' }}>
-                    Details in Slack{' '}
-                    <a 
-                      href="https://hackclub.enterprise.slack.com/docs/T0266FRGM/F0A60JA00KD" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      style={{ color: '#EE00A7', textDecoration: 'underline', fontWeight: 'bold', padding: '0.25rem', minHeight: '44px', display: 'inline-flex', alignItems: 'center' }}
-                    >
-                      here
-                    </a>
-                  </p>
-                </div>
-              </>
-            )}
-          </div>
-        )}
-        {step.title === 'SHIP' && !isBeginner && (
-          <a
-            href="https://submit.hackclub.com/jumpstart"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="form-button"
-            style={{
-              backgroundColor: '#EE00A7',
-              color: 'white',
-              padding: '0.75rem 1.5rem',
-              borderRadius: '0.5rem',
-              fontSize: '1.8rem',
-              fontWeight: 'bold',
-              border: 'none',
-              cursor: 'pointer',
-              boxShadow: '-4px 4px 0 #930B6A',
-              transition: 'transform 0.2s ease',
-              zIndex: 10000,
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              marginTop: '0.5rem',
-              textDecoration: 'none',
-              minHeight: '44px',
-              minWidth: '44px'
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
-            onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-          >
-            FORM
-          </a>
         )}
       </div>
-      {step.title === 'BUILD' && !isBeginner && (
-        <Image
-          src="/assets/zorp.svg"
-          alt="Zorp"
-          width={180}
-          height={180}
-          className="step-decoration-image mobile-experience-image"
-          style={{ position: 'absolute', bottom: '-4rem', right: '-7rem', zIndex: 300, pointerEvents: 'none' }}
-        />
-      )}
-      {step.title === 'SHIP' && !isBeginner && (
-        <Image
-          src="/assets/explanation-heidi.svg"
-          alt="Heidi"
-          width={180}
-          height={180}
-          className="step-decoration-image mobile-experience-image"
-          style={{ position: 'absolute', bottom: '-4rem', right: '-8rem', zIndex: 300, pointerEvents: 'none' }}
-        />
-      )}
     </div>
   );
-};
-
-const beginnerDecorations: Record<string, DecorationImage[]> = {
-  BUILD: [
-    { src: '/assets/explanation-godorpheus.svg', alt: 'Godorpheus', width: 150, height: 150, position: { bottom: '-1.5rem', left: '-6rem' } },
-    { src: '/assets/explanation-heidi.svg', alt: 'Heidi', width: 150, height: 150, position: { bottom: '-2rem', right: '-4.5rem' } }
-  ],
-  SHIP: [
-    { src: '/assets/explanation-console.svg', alt: 'Console', width: 240, height: 240, position: { bottom: '-8rem', left: '-5rem' } },
-    { src: '/assets/explanation-orpheus.svg', alt: 'Orpheus', width: 220, height: 220, position: { bottom: '-6rem', right: '-5rem' } }
-  ],
-  EARN: [
-    { src: '/assets/explanation-tamagotchi.svg', alt: 'Tamagotchi', width: 190, height: 190, position: { bottom: '-3.5rem', left: '-4rem' } },
-    { src: '/assets/explanation-trophy.svg', alt: 'Trophy', width: 190, height: 190, position: { bottom: '-3.5rem', right: '-5rem' } }
-  ]
-};
-
-const experiencedDecorations: Record<string, DecorationImage[]> = {
-  BUILD: [
-    { src: '/assets/explanation-orpheus.svg', alt: 'Orpheus', width: 180, height: 180, position: { bottom: '-4.5rem', left: '-3rem' } }
-  ],
-  SHIP: [
-    { src: '/assets/explanation-coin.svg', alt: 'Coin', width: 180, height: 180, position: { bottom: '-4.5rem', left: '-4rem' } }
-  ],
-  EARN: [
-    { src: '/assets/explanation-arcade2.svg', alt: 'Arcade 2', width: 180, height: 180, position: { bottom: '-5rem', right: '-4rem' } }
-  ]
 };
 
 const sectionTitleBoxStyle = {
@@ -637,26 +389,14 @@ export default function Explanation() {
 
   const renderSectionHeader = (section: Section) => (
     <div style={{ backgroundColor: '#224CCA', padding: '1rem 2rem', marginTop: '2rem', marginBottom: '0', paddingBottom: '0.5rem', position: 'relative' }}>
-      {section.title === 'NEVER MADE A GAME BEFORE?' && (
-        <Image
-          src="/assets/explanation-stars2.svg"
-          alt="Stars"
-          width={150}
-          height={150}
-          className="header-character hide-mobile"
-          style={{ position: 'absolute', right: '2rem', top: '-1rem' }}
-        />
-      )}
-      {section.title === 'HAVE SOME EXPERIENCE?' && (
-        <Image
-          src="/assets/explanation-stars1.svg"
-          alt="Stars"
-          width={150}
-          height={150}
-          className="header-character hide-mobile"
-          style={{ position: 'absolute', left: '2rem', top: '-1rem' }}
-        />
-      )}
+      <Image
+        src="/assets/explanation-stars2.svg"
+        alt="Stars"
+        width={150}
+        height={150}
+        className="header-character hide-mobile"
+        style={{ position: 'absolute', right: '2rem', top: '-1rem' }}
+      />
       <h2 style={{ textAlign: 'center', color: 'white', margin: 0, fontSize: '5rem' }}>{section.title}</h2>
     </div>
   );
@@ -732,15 +472,12 @@ export default function Explanation() {
 
         {renderSectionHeader(clubsSection)}
         
-        <div className="steps-container experianced-steps-container" style={{ backgroundColor: '#224CCA', display: 'flex', justifyContent: 'center', gap: '3rem', padding: '0rem 8rem 2rem 8rem', marginTop: '0', position: 'relative', zIndex: 10000 }}>
+        <div className="steps-container" style={{ backgroundColor: '#224CCA', display: 'flex', justifyContent: 'center', gap: '3rem', padding: '0rem 8rem 2rem 8rem', marginTop: '0', position: 'relative', zIndex: 10000 }}>
           {clubsSection.steps.map((step, index) => (
             <StepColumn
               key={step.title}
               step={step}
               index={index}
-              isBeginner={true}
-              decorations={experiencedDecorations[step.title] || []}
-              rectangleWidth={280}
             />
           ))}
         </div>

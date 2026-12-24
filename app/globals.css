@@ -299,10 +299,6 @@ h1, h2, h3, h4, h5, h6, p {
     max-width: 400px;
   }
 
-  .mobile-experience-image {
-    right: -4rem !important;
-  }
-
   .past-description {
     padding: 1.5rem 1rem !important;
     flex-direction: column !important;
@@ -332,6 +328,25 @@ h1, h2, h3, h4, h5, h6, p {
   .start-subhead {
     font-size: 1rem !important;
     margin-bottom: 1rem !important;
+  }
+
+  .start-club-card {
+    padding: 1.5rem 1rem !important;
+    margin-top: 2rem !important;
+  }
+
+  .start-club-title {
+    font-size: 2rem !important;
+  }
+
+  .start-club-text {
+    font-size: 1.3rem !important;
+  }
+
+  .start-button-container .pink-button.start-club-button,
+  .start-club-button {
+    font-size: 1.5rem !important;
+    padding: 0.5rem 1.5rem !important;
   }
 
   .start-button-container {
